@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b55">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VendorFlow Viewer">
+<link rel="apple-touch-icon" href="./vendorflow-icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>VendorFlow Viewer</title>
+<link rel="icon" href="./vendorflow-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><img src="./vendorflow-icon.svg" alt=""><span>VendorFlow <small>VIEWER</small></span></a>
+  <div class="header-actions"><span id="connection" class="connection">Offline</span><button id="signout" class="quiet hidden">Sign out</button></div>
+</header>
+<main>
+<section id="auth-panel" class="auth-wrap">
+  <div class="intro"><span class="eyebrow">READ-ONLY BUSINESS ACCESS</span><h1>Your business, in view.</h1><p>View vendor balances, invoices and payment history in one place.</p></div>
+  <div class="auth-card">
+    <div class="tabs"><button id="login-tab" class="tab active">Sign in</button><button id="signup-tab" class="tab">Create account</button></div>
+    <form id="auth-form">
+      <label id="name-label" class="hidden">Full name<input id="full-name" autocomplete="name" maxlength="100"></label>
+      <label>Email address<input id="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
+      <button id="auth-submit" class="primary" type="submit">Sign in</button>
+    </form>
+    <a id="forgot-password" class="text-button" href="#">Forgot password?</a>
+    <form id="recovery-form" class="hidden">
+      <label>New password<input id="new-password" type="password" autocomplete="new-password" required minlength="8"></label>
+      <label>Confirm new password<input id="confirm-password" type="password" autocomplete="new-password" required minlength="8"></label>
+      <button id="save-password" class="primary" type="submit">Update password</button>
+    </form>
+    <p id="auth-message" class="message" role="status"></p>
+    <p class="small-note">New accounts require approval by the VendorFlow owner before business information is visible.</p>
+  </div>
+</section>
+
+<section id="pending-panel" class="notice-card hidden">
+  <div class="notice-icon">◷</div><h1>Approval pending</h1>
+  <p>Your account has been created. The VendorFlow owner must approve access before you can view business data.</p>
+  <p class="muted">You can sign in again later to check your access status.</p>
+  <button id="pending-signout" class="quiet">Sign out</button>
+</section>
+<section id="rejected-panel" class="notice-card hidden">
+  <div class="notice-icon">!</div><h1>Access not approved</h1>
+  <p>Your registration has not been approved. Please contact the VendorFlow owner if you believe this is a mistake.</p>
+  <button id="rejected-signout" class="quiet">Sign out</button>
+</section>
+
+<section id="app-panel" class="hidden">
+  <div class="welcome-row"><div><span class="eyebrow">BUSINESS SNAPSHOT</span><h1>Overview</h1><p class="muted">Live, read-only information from VendorFlow.</p></div><span class="readonly">● READ ONLY</span></div>
+  <nav class="nav-tabs"><button class="nav-tab active" data-page="overview">Overview</button><button class="nav-tab" data-page="ledger">Ledger</button></nav>
+
+  <section id="overview-page" class="page">
+    <div class="metrics">
+      <article class="metric blue"><span>Total vendors</span><strong id="metric-vendors">—</strong><small>In your workspace</small></article>
+      <article class="metric teal"><span>Recorded invoices</span><strong id="metric-invoices">—</strong><small>All vendors</small></article>
+      <article class="metric violet"><span>Recorded payments</span><strong id="metric-payments">—</strong><small>All vendors</small></article>
+      <article class="metric amber"><span>Total outstanding</span><strong id="metric-outstanding">—</strong><small>Across all vendors</small></article>
+    </div>
+    <div class="panel"><div class="panel-heading"><div><h2>Payment reminders</h2><p>Upcoming and overdue invoice due dates</p></div><button class="text-button" data-goto="ledger">View ledger →</button></div><div id="reminders" class="reminders"></div></div>
+    <div class="panel"><div class="panel-heading"><div><h2>Vendor balances</h2><p>Opening balance + invoices − payments</p></div><button class="text-button" data-goto="ledger">Full ledger →</button></div><div id="overview-vendors" class="vendor-list"></div></div>
+  </section>
+
+  <section id="ledger-page" class="page hidden">
+    <div class="panel"><div class="panel-heading"><div><h2>Vendor ledger</h2><p>All vendors and their complete transaction history</p></div></div>
+      <input id="vendor-search" class="search" type="search" placeholder="Search vendors…" aria-label="Search vendors">
+      <div id="ledger-vendors" class="vendor-list"></div>
+    </div>
+    <div id="ledger-detail" class="panel hidden"></div>
+  </section>
+
+  <p class="sync-foot"><span id="last-sync">Connecting…</span><span>Read-only access · Changes sync from the main app</span></p>
+</section>
+</main>
+<footer>VendorFlow Viewer · Secure read-only access</footer>
+<script src="./app.js?v=1"></script>
+</body></html>
