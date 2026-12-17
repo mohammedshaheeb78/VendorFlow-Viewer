@@ -162,3 +162,37 @@ html[data-theme="dark"] .invoice-amount{color:#ffd19a!important}.payment-amount{
 
 /* Read-only Payroll summary */
 .payroll-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.payroll-view-card{border:1px solid #dce7f4}.payroll-view-total{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px;border-radius:12px;background:#f4f7fc;color:#40516d;font-size:13px}.payroll-view-total strong{color:#152c58;text-align:right}.payroll-view-total strong:last-child{font-size:20px;color:#087e69}@media(min-width:720px){.payroll-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Read-only Staff overview card, matching the main VendorFlow dashboard. */
+.staff-overview-card{margin:18px 0;padding:clamp(16px,2.5vw,22px);border:1px solid #e1e8f4;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f8faff 55%,#f5f1ff 100%);box-shadow:0 10px 26px #273f6a0d}
+.staff-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.staff-eyebrow{display:inline-block;margin-bottom:5px;color:#3267e9;font-size:10px;font-weight:850;letter-spacing:1.5px}
+.staff-overview-head h2{margin:0;color:#1c3154;font-size:21px;font-weight:850;letter-spacing:-.4px}
+.staff-overview-head p{margin:4px 0 0;color:#718198;font-size:12px}
+.staff-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.staff-metric{display:flex;min-width:0;min-height:128px;flex-direction:column;align-items:flex-start;gap:5px;padding:13px;border:1px solid transparent;border-radius:15px;text-align:left}
+.staff-metric-icon{display:grid;place-items:center;width:30px;height:30px;margin-bottom:3px;border-radius:10px;background:#ffffffb8;font-size:18px;font-weight:850}
+.staff-metric-label{font-size:12px;font-weight:750;line-height:1.3}
+.staff-metric strong{font-size:27px;line-height:1.1;letter-spacing:-.7px}
+.staff-metric small{font-size:10px;line-height:1.35;opacity:.8;overflow-wrap:anywhere}
+.staff-metric-blue{background:linear-gradient(145deg,#eaf2ff,#dceaff);border-color:#d5e5ff;color:#2857a5}
+.staff-metric-green{background:linear-gradient(145deg,#e6f8f1,#d8f3e9);border-color:#ccefe1;color:#18785f}
+.staff-metric-coral{background:linear-gradient(145deg,#fff0e9,#ffe5dc);border-color:#f9d9ce;color:#ad6047}
+.staff-metric-violet{background:linear-gradient(145deg,#f2edff,#e8e0ff);border-color:#e1d7ff;color:#7051b8}
+.staff-overview-footer{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f0f5ff;color:#405779;font-size:12px}
+.staff-overview-footer>div{display:flex;align-items:center;gap:8px}
+.staff-pending-dot{width:8px;height:8px;border-radius:50%;background:#e2a13b;box-shadow:0 0 0 4px #f9edcf}
+.staff-overview-note{margin:10px 2px 0;color:#8593a6;font-size:11px;line-height:1.45}
+html[data-theme="dark"] .staff-overview-card{background:linear-gradient(145deg,#192d45,#1c2d48 58%,#29304f);border-color:#465d7e;box-shadow:0 10px 26px #0003}
+html[data-theme="dark"] .staff-overview-head h2{color:#edf4ff}
+html[data-theme="dark"] .staff-overview-head p,html[data-theme="dark"] .staff-overview-note{color:#a6b6c9}
+html[data-theme="dark"] .staff-overview-footer{background:#26394e;color:#d4e2f4}
+html[data-theme="dark"] .staff-metric-blue{background:linear-gradient(145deg,#24558c,#1b3d68);border-color:#568bd0;color:#fff}
+html[data-theme="dark"] .staff-metric-green{background:linear-gradient(145deg,#147c69,#155044);border-color:#43b99a;color:#fff}
+html[data-theme="dark"] .staff-metric-coral{background:linear-gradient(145deg,#805039,#583b35);border-color:#b87861;color:#fff}
+html[data-theme="dark"] .staff-metric-violet{background:linear-gradient(145deg,#684cb0,#40396f);border-color:#9b85df;color:#fff}
+html[data-theme="dark"] .staff-metric-icon{background:#ffffff24;color:#fff}
+@media(max-width:900px){.staff-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.staff-overview-card{padding:15px}.staff-overview-grid{gap:9px}.staff-metric{min-height:120px;padding:11px}.staff-metric strong{font-size:25px}.staff-overview-head h2{font-size:19px}}
+@media(max-width:360px){.staff-overview-grid{grid-template-columns:1fr}}
