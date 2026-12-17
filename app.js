@@ -6,7 +6,7 @@ const supabaseKey=cfg.supabaseKey;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-let db, user, page='overview', vendors=[], invoices=[], payments=[], payrollRows=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
+let db, user, page='overview', vendors=[], invoices=[], payments=[], payrollRows=[], staffOverview=null, channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
 
 function setupTheme(){
@@ -89,6 +89,32 @@ async function loadData(){
  vendors=v.data||[];invoices=i.data||[];payments=p.data||[];
  render();$('connection').textContent='Live';$('last-sync').textContent='Last synced '+new Date().toLocaleTimeString();
 }
+function renderStaffOverview(){
+ const host=$('staff-overview-card');if(!host)return;
+ if(!staffOverview){host.classList.add('hidden');return;}
+ host.classList.remove('hidden');
+ $('staff-overview-date').textContent='Today · '+date(staffOverview.summary_date);
+ $('staff-active').textContent=staffOverview.active_staff;
+ $('staff-present').textContent=staffOverview.present_today;
+ $('staff-absent').textContent=staffOverview.absent_today;
+ $('staff-leave').textContent=staffOverview.on_approved_leave;
+ $('staff-pending').textContent=staffOverview.pending_leave_approvals;
+ $('staff-attendance-note').textContent=staffOverview.attendance_entries+' attendance entr'+(staffOverview.attendance_entries===1?'y':'ies')+' recorded';
+ $('staff-overview-note').textContent='Today: '+staffOverview.attendance_entries+' of '+staffOverview.active_staff+' active staff have attendance entries. Staff without an entry are not counted as absent.';
+}
+async function loadStaffOverview(){
+ const host=$('staff-overview-card');if(!host||user?.app_metadata?.vendorflow_payroll!=='true')return;
+ host.classList.remove('hidden');
+ $('staff-overview-note').textContent='Loading today’s staff summary…';
+ try{
+  const {data,error}=await db.rpc('vendorflow_viewer_staff_overview');if(error)throw error;
+  staffOverview=data?.[0]||null;renderStaffOverview();
+ }catch(error){
+  staffOverview=null;
+  $('staff-overview-note').textContent='Staff overview unavailable: '+(error.message||String(error));
+  host.classList.remove('hidden');
+ }
+}
 function renderPayrollSummary(){
  const host=$('payroll-summary-list');if(!host)return;
  host.innerHTML=payrollRows.length?payrollRows.map(p=>'<article class="panel payroll-view-card"><div class="panel-heading"><div><h2>'+escapeHtml(p.staff_name)+'</h2><p>'+date(p.period_start)+' – '+date(p.period_end)+' · '+(p.salary_type==='monthly'?'Monthly salary':'Daily wage')+'</p></div><span class="readonly">APPROVED</span></div><div class="metrics payroll-metrics"><article class="metric blue"><span>Salary rate</span><strong>'+money(p.salary_amount)+'</strong></article><article class="metric teal"><span>Gross salary</span><strong>'+money(p.gross_amount)+'</strong></article><article class="metric violet"><span>Installments paid</span><strong>'+money(p.salary_installments)+'</strong></article><article class="metric amber"><span>Cash advances</span><strong>'+money(p.cash_advances_received)+'</strong></article></div><div class="payroll-view-total"><span>Deductions</span><strong>'+money(p.deductions)+'</strong><span>Net pay after deductions</span><strong>'+money(p.net_pay)+'</strong></div></article>').join(''):'<div class="panel"><p class="muted">No approved payroll summaries are available yet.</p></div>';
@@ -116,11 +142,11 @@ async function establish(currentUser){
  if(!profile){show('pending-panel');$('signout').classList.remove('hidden');return;}
  if(profile.status==='rejected'){show('rejected-panel');$('signout').classList.remove('hidden');return;}
  if(profile.status!=='approved'||meta.vendorflow_viewer!=='true'||meta.viewer_approved!=='true'){show('pending-panel');$('signout').classList.remove('hidden');return;}
- show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true')$('payroll-tab').classList.remove('hidden');await loadData();if(meta.vendorflow_payroll==='true')await loadPayrollSummary();subscribe();
+ show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true'){$('payroll-tab').classList.remove('hidden');$('staff-overview-card').classList.remove('hidden');}await loadData();if(meta.vendorflow_payroll==='true'){await loadPayrollSummary();await loadStaffOverview();}subscribe();
 }
 function subscribe(){
  if(channel)db.removeChannel(channel);
- channel=db.channel('vendorflow-viewer-live').on('postgres_changes',{event:'*',schema:'public'},()=>loadData().catch(e=>{$('connection').textContent='Sync issue';$('last-sync').textContent=e.message;})).subscribe();
+ channel=db.channel('vendorflow-viewer-live').on('postgres_changes',{event:'*',schema:'public'},()=>loadData().then(()=>{if(user?.app_metadata?.vendorflow_payroll==='true')loadStaffOverview();}).catch(e=>{$('connection').textContent='Sync issue';$('last-sync').textContent=e.message;})).subscribe();
 }
 async function signOut(){if(channel)db.removeChannel(channel);await db.auth.signOut();user=null;$('signout').classList.add('hidden');show('auth-panel');setMode('login');}
 $('login-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.remove('hidden');setMode('login');};
