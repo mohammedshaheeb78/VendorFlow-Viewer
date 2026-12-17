@@ -8,6 +8,18 @@ const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',ma
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
 let db, user, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
+
+function setupTheme(){
+ const select=$('themeSelect'),media=window.__vfThemeMedia||window.matchMedia('(prefers-color-scheme: dark)');
+ if(!select)return;
+ let preference=window.__vfThemePreference||localStorage.getItem('vf_theme')||'system';
+ function apply(){const resolved=preference==='system'?(media.matches?'dark':'light'):preference;document.documentElement.dataset.theme=resolved;document.documentElement.style.colorScheme=resolved;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=resolved==='dark'?'#111827':'#172b4d';select.value=preference;}
+ select.value=preference;
+ select.addEventListener('change',()=>{preference=['light','dark','system'].includes(select.value)?select.value:'system';try{localStorage.setItem('vf_theme',preference);}catch(e){}apply();});
+ if(media.addEventListener)media.addEventListener('change',()=>{if(preference==='system')apply();});else if(media.addListener)media.addListener(()=>{if(preference==='system')apply();});
+ apply();
+}
+
 function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function message(s){$('auth-message').textContent=s||'';}
 function setMode(mode){authMode=mode;const signup=mode==='signup';$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
@@ -26,6 +38,19 @@ function render(){
  due.sort((a,b)=>String(a.due_date).localeCompare(String(b.due_date)));
  $('reminders').innerHTML=due.slice(0,10).map(i=>{const status=i.due_date<today?'Overdue':i.due_date===today?'Due today':'Upcoming';return '<div class="reminder-row"><div><strong>'+escapeHtml(i.vendor.name)+'</strong><div class="vendor-sub">'+escapeHtml(i.invoice_no||'Invoice')+' · '+date(i.due_date)+'</div></div><span class="status-pill '+(status==='Overdue'?'overdue':status==='Due today'?'due-today':'upcoming')+'">'+status+'</span></div>'}).join('')||'<p class="muted">No upcoming invoices in the next seven days.</p>';
  renderLedgerList($('vendor-search').value||'');
+ renderCharts();
+}
+function renderCharts(){
+ const host=$('activity-chart'),topHost=$('top-vendors');
+ if(!host||!topHost)return;
+ const months=[],now=new Date();
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('en-IN',{month:'short'}),inv:0,pay:0});}
+ invoices.forEach(x=>{const m=months.find(a=>a.key===String(x.invoice_date||'').slice(0,7));if(m)m.inv+=Number(x.amount||0);});
+ payments.forEach(x=>{const m=months.find(a=>a.key===String(x.payment_date||'').slice(0,7));if(m)m.pay+=Number(x.amount||0);});
+ const max=Math.max(1,...months.flatMap(m=>[m.inv,m.pay]));
+ host.innerHTML=months.map(m=>'<div class="month"><div class="bars"><i class="bar invoice" style="height:'+Math.max(3,m.inv/max*100)+'%" title="Invoices '+money(m.inv)+'"></i><i class="bar payment" style="height:'+Math.max(3,m.pay/max*100)+'%" title="Payments '+money(m.pay)+'"></i></div><small>'+m.label+'</small></div>').join('');
+ const ranked=vendors.map(v=>({name:v.name,balance:balance(v)})).filter(v=>v.balance>0).sort((a,b)=>b.balance-a.balance).slice(0,5),top=Math.max(1,...ranked.map(x=>x.balance));
+ topHost.innerHTML=ranked.length?ranked.map(x=>'<div class="rank"><div class="rank-top"><span>'+escapeHtml(x.name)+'</span><b>'+money(x.balance)+'</b></div><div class="rank-track"><div class="rank-fill" style="width:'+Math.max(2,x.balance/top*100)+'%"></div></div></div>').join(''):'<p class="muted">No outstanding balances yet.</p>';
 }
 function renderLedgerList(filter=''){
  const list=vendors.filter(v=>(v.name+' '+(v.code||'')+' '+(v.phone||'')).toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
@@ -117,5 +142,5 @@ document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>switchPage(b.d
 $('vendor-search').oninput=e=>renderLedgerList(e.target.value);
 $('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)showLedger(b.dataset.vendor);};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});
-setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
+setupTheme();setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
 })();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071b55">
+<meta name="theme-color" content="#172b4d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VendorFlow Viewer">
@@ -11,14 +11,15 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>VendorFlow Viewer</title>
 <link rel="icon" href="./vendorflow-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=1">
+<script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=matchMedia("(prefers-color-scheme: dark)");var t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+<link rel="stylesheet" href="./style.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="./"><img src="./vendorflow-icon.svg" alt=""><span>VendorFlow <small>VIEWER</small></span></a>
-  <div class="header-actions"><span id="connection" class="connection">Offline</span><button id="signout" class="quiet hidden">Sign out</button></div>
+  <div class="header-actions"><label class="theme-control" for="themeSelect" title="Colour theme"><span aria-hidden="true">◐</span><select id="themeSelect" aria-label="Colour theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><span id="connection" class="connection">Offline</span><button id="signout" class="quiet hidden">Sign out</button></div>
 </header>
 <main>
 <section id="auth-panel" class="auth-wrap">
@@ -67,6 +68,7 @@
     </div>
     <div class="panel"><div class="panel-heading"><div><h2>Payment reminders</h2><p>Upcoming and overdue invoice due dates</p></div><button class="text-button" data-goto="ledger">View ledger →</button></div><div id="reminders" class="reminders"></div></div>
     <div class="panel"><div class="panel-heading"><div><h2>Vendor balances</h2><p>Opening balance + invoices − payments</p></div><button class="text-button" data-goto="ledger">Full ledger →</button></div><div id="overview-vendors" class="vendor-list"></div></div>
+    <div class="charts-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Monthly activity</h2><p>Invoice and payment totals · last 6 months</p></div></div><div id="activity-chart" class="bar-chart" aria-label="Monthly invoice and payment chart"></div><div class="chart-legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="panel chart-panel"><div class="panel-heading"><div><h2>Top outstanding vendors</h2><p>Largest positive balances</p></div></div><div id="top-vendors" class="top-vendors"></div></article></div>
   </section>
 
   <section id="ledger-page" class="page hidden">
@@ -81,5 +83,5 @@
 </section>
 </main>
 <footer>VendorFlow Viewer · Secure read-only access</footer>
-<script src="./app.js?v=1"></script>
+<script src="./app.js?v=2"></script>
 </body></html>
