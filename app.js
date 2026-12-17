@@ -64,7 +64,7 @@ function render(){
  const sorted=[...vendors].sort((a,b)=>balance(b)-balance(a));
  $('overview-vendors').innerHTML=sorted.map(v=>'<div class="vendor-row"><div><div class="vendor-name">'+escapeHtml(v.name)+'</div><div class="vendor-sub">'+escapeHtml(v.code||v.phone||'Vendor')+'</div></div><div class="vendor-balance">'+money(balance(v))+'</div></div>').join('')||'<p class="muted">No vendors found.</p>';
  const today=new Date().toISOString().slice(0,10);
- const due=invoices.filter(i=>i.due_date&&i.due_date<=new Date(Date.now()+7*86400000).toISOString().slice(0,10)).map(i=>({...i,vendor:vendors.find(v=>v.id===i.vendor_id)})).filter(i=>i.vendor);
+ const due=invoices.filter(i=>!i.is_paid&&i.due_date&&i.due_date<=new Date(Date.now()+7*86400000).toISOString().slice(0,10)).map(i=>({...i,vendor:vendors.find(v=>v.id===i.vendor_id)})).filter(i=>i.vendor);
  due.sort((a,b)=>String(a.due_date).localeCompare(String(b.due_date)));
  $('reminders').innerHTML=due.slice(0,10).map(i=>{const status=i.due_date<today?'Overdue':i.due_date===today?'Due today':'Upcoming';return '<div class="reminder-row"><div><strong>'+escapeHtml(i.vendor.name)+'</strong><div class="vendor-sub">'+escapeHtml(i.invoice_no||'Invoice')+' · '+date(i.due_date)+'</div></div><span class="status-pill '+(status==='Overdue'?'overdue':status==='Due today'?'due-today':'upcoming')+'">'+status+'</span></div>'}).join('')||'<p class="muted">No upcoming invoices in the next seven days.</p>';
  renderLedgerList($('vendor-search').value||'');
