@@ -75,3 +75,87 @@ html[data-theme="light"] .theme-toggle:hover{background:#dceafb;border-color:#91
 html[data-theme="dark"] .theme-toggle{background:#293c54;border-color:#4a607a;color:#ffe09a}
 html[data-theme="dark"] .theme-toggle:hover{background:#354d69;border-color:#7591b1}
 @media(max-width:520px){.theme-toggle{width:35px;height:35px;border-radius:10px}.theme-toggle svg{width:19px;height:19px}}
+
+
+/* Ledger cards follow the VendorFlow colourful card system in both themes. */
+#ledger-vendors .ledger-vendor-card{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;
+ margin:9px 0;padding:13px 15px;border:1px solid transparent;border-left:5px solid;
+ border-radius:15px;box-shadow:0 5px 16px rgba(25,62,112,.08);
+ transition:transform .18s ease,box-shadow .18s ease;
+}
+#ledger-vendors .ledger-vendor-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(25,62,112,.13)}
+#ledger-vendors .ledger-vendor-card button{display:flex;align-items:center;gap:12px;min-width:0}
+.ledger-vendor-copy{display:block;min-width:0}
+.ledger-vendor-copy .vendor-name,.ledger-vendor-copy .vendor-sub{display:block}
+.ledger-vendor-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;font-size:18px;font-weight:850}
+#ledger-vendors .tone-1{background:linear-gradient(115deg,#eaf2ff,#fff 78%);border-color:#d6e5fb;border-left-color:#3978f6}
+#ledger-vendors .tone-2{background:linear-gradient(115deg,#e7f8f2,#fff 78%);border-color:#cfece1;border-left-color:#10a98b}
+#ledger-vendors .tone-3{background:linear-gradient(115deg,#f1edff,#fff 78%);border-color:#e3dafb;border-left-color:#8660e8}
+#ledger-vendors .tone-4{background:linear-gradient(115deg,#fff4e2,#fff 78%);border-color:#f5e4c8;border-left-color:#e5a43b}
+.tone-1 .ledger-vendor-icon{background:#d9e8ff;color:#2459b5}.tone-2 .ledger-vendor-icon{background:#c9f1e3;color:#08765e}
+.tone-3 .ledger-vendor-icon{background:#e4d9ff;color:#6040b1}.tone-4 .ledger-vendor-icon{background:#ffebc7;color:#9a6113}
+#ledger-vendors .ledger-vendor-card .vendor-balance{font-size:13px}
+.ledger-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0 18px}
+.ledger-balance-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:137px;overflow:hidden;padding:16px;border:1px solid transparent;border-radius:17px;box-shadow:0 7px 19px rgba(32,59,90,.09)}
+.ledger-balance-card:after{content:"";position:absolute;width:105px;height:105px;right:-34px;bottom:-48px;border-radius:50%;background:#ffffff70}
+.ledger-card-icon{display:grid;place-items:center;width:35px;height:35px;margin-bottom:10px;border-radius:11px;background:#ffffffb8;font-size:18px;font-weight:850}
+.ledger-balance-card small{font-size:12px;font-weight:750;letter-spacing:.2px}
+.ledger-balance-card strong{z-index:1;margin:5px 0 3px;font-size:clamp(19px,3vw,25px);font-weight:850;letter-spacing:-.7px;overflow-wrap:anywhere}
+.ledger-balance-card em{font-size:11px;font-style:normal;opacity:.78}
+.ledger-opening{background:linear-gradient(145deg,#eaf3ff,#dceaff);border-color:#d2e3fb;color:#183d78}
+.ledger-opening .ledger-card-icon{color:#3267e9}
+.ledger-invoices{background:linear-gradient(145deg,#fff4e8,#ffe8d4);border-color:#f7dfc8;color:#92501c}
+.ledger-invoices .ledger-card-icon{color:#d77a28}
+.ledger-payments{background:linear-gradient(145deg,#e8faf5,#d8f4eb);border-color:#cceee2;color:#126b58}
+.ledger-payments .ledger-card-icon{color:#159477}
+.ledger-closing{background:linear-gradient(145deg,#f0ebff,#e5ddff);border-color:#ded3fb;color:#553b9b}
+.ledger-closing .ledger-card-icon{color:#7954d6}
+.ledger-history{margin:18px 0 4px;padding:15px;border:1px solid #dfe8f3;border-radius:17px;background:linear-gradient(145deg,#fff,#f9fbff)}
+.ledger-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ledger-history-heading h3{margin:3px 0 0;color:#1c3154;font-size:17px}
+.ledger-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#52739a}
+.ledger-history-count{padding:6px 10px;border-radius:999px;background:#edf3ff;color:#4266a2;font-size:11px;font-weight:800;white-space:nowrap}
+.ledger-table .ledger-transaction-row td{padding:12px 9px;border-bottom:1px solid #edf1f6}
+.ledger-table .ledger-transaction-row.is-invoice{background:linear-gradient(105deg,#fff4e8,#fff 65%)}
+.ledger-table .ledger-transaction-row.is-payment{background:linear-gradient(105deg,#e8faf5,#fff 65%)}
+.ledger-table .ledger-transaction-row.opening-row{background:linear-gradient(105deg,#eaf3ff,#fff 65%)}
+.ledger-type-pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:850}
+.invoice-pill{background:#ffead6;color:#a75b1d}.payment-pill{background:#d9f5eb;color:#08765e}.opening-pill{background:#dceaff;color:#2459a7}
+.ledger-amount{font-weight:850}.invoice-amount{color:#b87328!important}.payment-amount{color:#16866e!important}
+html[data-theme="dark"] #ledger-vendors .tone-1{background:linear-gradient(115deg,#214b7c,#1a2c43 78%);border-color:#426c9e;border-left-color:#5792ff}
+html[data-theme="dark"] #ledger-vendors .tone-2{background:linear-gradient(115deg,#18594f,#1a3040 78%);border-color:#34796d;border-left-color:#35c6a4}
+html[data-theme="dark"] #ledger-vendors .tone-3{background:linear-gradient(115deg,#49396f,#222d45 78%);border-color:#6d5b9b;border-left-color:#a58aff}
+html[data-theme="dark"] #ledger-vendors .tone-4{background:linear-gradient(115deg,#604728,#2b3041 78%);border-color:#8a6a40;border-left-color:#f0bd65}
+html[data-theme="dark"] #ledger-vendors .ledger-vendor-card :is(.vendor-name,.vendor-balance){color:#fff}
+html[data-theme="dark"] #ledger-vendors .ledger-vendor-card .vendor-sub{color:#d1deef}
+html[data-theme="dark"] #ledger-vendors .tone-1 .ledger-vendor-icon{background:#397fce;color:#fff}
+html[data-theme="dark"] #ledger-vendors .tone-2 .ledger-vendor-icon{background:#13a58b;color:#fff}
+html[data-theme="dark"] #ledger-vendors .tone-3 .ledger-vendor-icon{background:#8968dc;color:#fff}
+html[data-theme="dark"] #ledger-vendors .tone-4 .ledger-vendor-icon{background:#c18a43;color:#fff}
+html[data-theme="dark"] .ledger-balance-card{box-shadow:0 12px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-theme="dark"] .ledger-opening{background:linear-gradient(145deg,#245da0,#1b3d68);border-color:#568bd0;color:#fff}
+html[data-theme="dark"] .ledger-invoices{background:linear-gradient(145deg,#9b642d,#604526);border-color:#d39b56;color:#fff}
+html[data-theme="dark"] .ledger-payments{background:linear-gradient(145deg,#147c69,#155044);border-color:#43b99a;color:#fff}
+html[data-theme="dark"] .ledger-closing{background:linear-gradient(145deg,#684cb0,#40396f);border-color:#9b85df;color:#fff}
+html[data-theme="dark"] .ledger-balance-card :is(small,strong,em){color:#fff}
+html[data-theme="dark"] .ledger-card-icon{background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.32);color:#fff}
+html[data-theme="dark"] .ledger-history{background:linear-gradient(145deg,#192d45,#1c2d48 58%,#29304f);border-color:#465d7e}
+html[data-theme="dark"] .ledger-history-heading h3{color:#edf4ff}
+html[data-theme="dark"] .ledger-history-count{background:linear-gradient(105deg,#3d65ad,#6651a4);border:1px solid #8d9fe0;color:#fff}
+html[data-theme="dark"] .ledger-table .ledger-transaction-row td{border-color:#465d7e;color:#e5edf9}
+html[data-theme="dark"] .ledger-table .ledger-transaction-row.is-invoice{background:linear-gradient(110deg,#594326,#293448 70%)}
+html[data-theme="dark"] .ledger-table .ledger-transaction-row.is-payment{background:linear-gradient(110deg,#155447,#1d3446 70%)}
+html[data-theme="dark"] .ledger-table .ledger-transaction-row.opening-row{background:linear-gradient(110deg,#244d7b,#1c3048 70%)}
+html[data-theme="dark"] .ledger-type-pill{border:1px solid rgba(255,255,255,.18)}
+html[data-theme="dark"] .invoice-pill{background:#80542e;color:#fff}.payment-pill{background:#176c59;color:#fff}.opening-pill{background:#315f95;color:#fff}
+html[data-theme="dark"] .invoice-amount{color:#ffd19a!important}.payment-amount{color:#91e3c9!important}
+@media(max-width:520px){
+ #ledger-vendors .ledger-vendor-card{padding:12px 10px;gap:7px}
+ #ledger-vendors .ledger-vendor-card button{gap:8px}
+ .ledger-balance-grid{gap:9px}
+ .ledger-balance-card{min-height:132px;padding:13px;border-radius:15px}
+ .ledger-balance-card strong{font-size:18px}
+ .ledger-history{padding:12px 8px}
+ .ledger-table th,.ledger-table td{padding:9px 6px}
+}
