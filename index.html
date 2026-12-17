@@ -12,7 +12,7 @@
 <title>VendorFlow Viewer</title>
 <link rel="icon" href="./vendorflow-icon.svg" type="image/svg+xml">
 <script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=matchMedia("(prefers-color-scheme: dark)");var t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
-<link rel="stylesheet" href="./style.css?v=8">
+<link rel="stylesheet" href="./style.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 </head>
@@ -26,6 +26,8 @@
   <div class="intro"><span class="eyebrow">READ-ONLY BUSINESS ACCESS</span><h1>Your business, in view.</h1><p>View vendor balances, invoices and payment history in one place.</p></div>
   <div class="auth-card">
     <div class="tabs"><button id="login-tab" class="tab active">Sign in</button><button id="signup-tab" class="tab">Create account</button></div>
+    <button id="passkey-button" class="passkey-button hidden" type="button">Sign in with fingerprint / passkey</button>
+    <div id="passkey-divider" class="passkey-divider hidden">OR USE PASSWORD</div>
     <form id="auth-form">
       <label id="name-label" class="hidden">Full name<input id="full-name" autocomplete="name" maxlength="100"></label>
       <label>Email address<input id="email" type="email" autocomplete="email" required maxlength="254"></label>
@@ -99,5 +101,5 @@
 </section>
 </main>
 <footer>VendorFlow Viewer · Secure read-only access</footer>
-<script src="./app.js?v=8"></script>
+<script src="./app.js?v=9"></script>
 </body></html>
