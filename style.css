@@ -159,3 +159,6 @@ html[data-theme="dark"] .invoice-amount{color:#ffd19a!important}.payment-amount{
  .ledger-history{padding:12px 8px}
  .ledger-table th,.ledger-table td{padding:9px 6px}
 }
+
+/* Read-only Payroll summary */
+.payroll-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.payroll-view-card{border:1px solid #dce7f4}.payroll-view-total{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px;border-radius:12px;background:#f4f7fc;color:#40516d;font-size:13px}.payroll-view-total strong{color:#152c58;text-align:right}.payroll-view-total strong:last-child{font-size:20px;color:#087e69}@media(min-width:720px){.payroll-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
