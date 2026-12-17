@@ -61,3 +61,17 @@ html[data-theme="dark"] footer{color:#8294aa}
 html[data-theme="dark"] .logout-icon{background:#492b34;border-color:#75414a;color:#ff8585}
 html[data-theme="dark"] .logout-icon:hover{background:#60313a;border-color:#b65b63;box-shadow:0 3px 12px #0005}
 @media(max-width:520px){.logout-icon{width:35px;height:35px;border-radius:10px}.logout-icon svg{width:18px;height:18px}}
+
+/* Compact sun/moon theme icon button */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid #ffffff66;border-radius:11px;background:#ffffff18;color:#fff;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .theme-moon{display:none}
+.theme-toggle.is-dark .theme-sun{display:none}
+.theme-toggle.is-dark .theme-moon{display:block}
+.theme-toggle:hover{background:#ffffff30;border-color:#ffffffa0;transform:translateY(-1px)}
+.theme-toggle:focus-visible{outline:3px solid #8ecbff;outline-offset:3px}
+html[data-theme="light"] .theme-toggle{background:#eaf2fc;border-color:#c7d8eb;color:#234b76}
+html[data-theme="light"] .theme-toggle:hover{background:#dceafb;border-color:#91b7dc}
+html[data-theme="dark"] .theme-toggle{background:#293c54;border-color:#4a607a;color:#ffe09a}
+html[data-theme="dark"] .theme-toggle:hover{background:#354d69;border-color:#7591b1}
+@media(max-width:520px){.theme-toggle{width:35px;height:35px;border-radius:10px}.theme-toggle svg{width:19px;height:19px}}
