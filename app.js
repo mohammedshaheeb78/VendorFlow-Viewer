@@ -6,7 +6,7 @@ const supabaseKey=cfg.supabaseKey;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-function invoiceAgeLabel(invoiceDate){const key=String(invoiceDate||'').slice(0,10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(key))return 'Not available';const [y,m,d]=key.split('-').map(Number),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),start=Date.UTC(y,m-1,d),days=Math.round((today-start)/86400000);return days<0?'In '+Math.abs(days)+' '+(Math.abs(days)===1?'day':'days'):days+' '+(days===1?'day':'days');}
+function invoiceAgeLabel(invoiceDate){const key=String(invoiceDate||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return 'Not available';const [y,m,d]=key.split('-').map(Number),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),start=Date.UTC(y,m-1,d),days=Math.round((today-start)/86400000);return days<0?'In '+Math.abs(days)+' '+(Math.abs(days)===1?'day':'days'):days+' '+(days===1?'day':'days');}
 let db, user, page='overview', vendors=[], invoices=[], payments=[], payrollRows=[], staffOverview=null, channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
 
