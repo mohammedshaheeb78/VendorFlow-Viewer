@@ -54,7 +54,7 @@ function balance(v){return Number(v.opening_balance||0)+invoices.filter(i=>i.ven
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderInvoices(){
  const rows=[...invoices].sort((a,b)=>String(b.invoice_date||'').localeCompare(String(a.invoice_date||'')));
- $('invoice-list').innerHTML=rows.map(x=>{const vendor=vendors.find(v=>v.id===x.vendor_id);return '<tr><td>'+escapeHtml(x.invoice_no||'Invoice')+'</td><td>'+escapeHtml(vendor?.name||'Vendor')+'</td><td>'+date(x.invoice_date)+'</td><td><span class=\"invoice-age-pill\">'+escapeHtml(invoiceAgeLabel(x.invoice_date))+'</span></td><td>'+date(x.due_date)+'</td><td>'+money(x.amount)+'</td></tr>';}).join('')||'<tr><td colspan=\"6\" class=\"muted\">No invoices recorded.</td></tr>';
+ $('invoice-list').innerHTML=rows.map(x=>{const vendor=vendors.find(v=>v.id===x.vendor_id);return '<tr><td>'+escapeHtml(x.invoice_no||'Invoice')+'</td><td>'+escapeHtml(vendor?.name||'Vendor')+'</td><td>'+date(x.invoice_date)+'</td><td><span class=\"ledger-type-pill invoice-pill\">'+escapeHtml(invoiceAgeLabel(x.invoice_date))+'</span></td><td>'+date(x.due_date)+'</td><td>'+money(x.amount)+'</td></tr>';}).join('')||'<tr><td colspan=\"6\" class=\"muted\">No invoices recorded.</td></tr>';
 }
 function render(){
  $('metric-vendors').textContent=vendors.length;
