@@ -10,13 +10,27 @@ let db, user, page='overview', vendors=[], invoices=[], payments=[], channel, au
 
 
 function setupTheme(){
- const select=$('themeSelect'),media=window.__vfThemeMedia||window.matchMedia('(prefers-color-scheme: dark)');
- if(!select)return;
+ const toggle=$('themeToggle'),media=window.__vfThemeMedia||window.matchMedia('(prefers-color-scheme: dark)');
+ if(!toggle)return;
  let preference=window.__vfThemePreference||localStorage.getItem('vf_theme')||'system';
- function apply(){const resolved=preference==='system'?(media.matches?'dark':'light'):preference;document.documentElement.dataset.theme=resolved;document.documentElement.style.colorScheme=resolved;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=resolved==='dark'?'#111827':'#172b4d';select.value=preference;}
- select.value=preference;
- select.addEventListener('change',()=>{preference=['light','dark','system'].includes(select.value)?select.value:'system';try{localStorage.setItem('vf_theme',preference);}catch(e){}apply();});
- if(media.addEventListener)media.addEventListener('change',()=>{if(preference==='system')apply();});else if(media.addListener)media.addListener(()=>{if(preference==='system')apply();});
+ function apply(){
+  const resolved=preference==='system'?(media.matches?'dark':'light'):preference;
+  document.documentElement.dataset.theme=resolved;
+  document.documentElement.style.colorScheme=resolved;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=resolved==='dark'?'#111827':'#172b4d';
+  toggle.classList.toggle('is-dark',resolved==='dark');
+  toggle.setAttribute('aria-label',resolved==='dark'?'Switch to light theme':'Switch to dark theme');
+  toggle.title=resolved==='dark'?'Switch to light theme':'Switch to dark theme';
+ }
+ toggle.addEventListener('click',()=>{
+  const current=document.documentElement.dataset.theme||'light';
+  preference=current==='dark'?'light':'dark';
+  try{localStorage.setItem('vf_theme',preference);}catch(e){}
+  apply();
+ });
+ if(media.addEventListener)media.addEventListener('change',()=>{if(preference==='system')apply();});
+ else if(media.addListener)media.addListener(()=>{if(preference==='system')apply();});
  apply();
 }
 
