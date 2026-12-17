@@ -66,7 +66,7 @@ function render(){
  const localDateKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const today=localDateKey(),cutoff=new Date();cutoff.setDate(cutoff.getDate()+7);const limit=localDateKey(cutoff);
  const due=invoices.map(i=>({...i,vendor:vendors.find(v=>v.id===i.vendor_id),_dueKey:String(i.due_date||'').slice(0,10)}))
-  .filter(i=>!i.is_paid&&/^\\d{4}-\\d{2}-\\d{2}$/.test(i._dueKey)&&i._dueKey<=limit&&i.vendor&&balance(i.vendor)>0);
+  .filter(i=>!i.is_paid&&/^\d{4}-\d{2}-\d{2}$/.test(i._dueKey)&&i._dueKey<=limit&&i.vendor&&balance(i.vendor)>0);
  due.sort((a,b)=>a._dueKey.localeCompare(b._dueKey));
  $('reminders').innerHTML=due.slice(0,10).map(i=>{const status=i._dueKey<today?'Overdue':i._dueKey===today?'Due today':'Upcoming';return '<div class="reminder-row"><div><strong>'+escapeHtml(i.vendor.name)+'</strong><div class="vendor-sub">'+escapeHtml(i.invoice_no||'Invoice')+' · '+date(i._dueKey)+'</div></div><span class="status-pill '+(status==='Overdue'?'overdue':status==='Due today'?'due-today':'upcoming')+'">'+status+'</span></div>'}).join('')||'<p class="muted">No upcoming invoices in the next seven days.</p>';
  renderLedgerList($('vendor-search').value||'');
