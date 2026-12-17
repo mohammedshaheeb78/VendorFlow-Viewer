@@ -1,5 +1,5 @@
-const CACHE='vendorflow-viewer-shell-v13';
-const ASSETS=['./','./index.html','./style.css?v=11','./app.js?v=11','./manifest.webmanifest','./config.js','./vendorflow-icon.svg'];
+const CACHE='vendorflow-viewer-shell-v14';
+const ASSETS=['./','./index.html','./style.css?v=12','./app.js?v=12','./manifest.webmanifest','./config.js','./vendorflow-icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('vendorflow-viewer-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
