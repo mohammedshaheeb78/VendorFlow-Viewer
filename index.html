@@ -12,7 +12,7 @@
 <title>VendorFlow Viewer</title>
 <link rel="icon" href="./vendorflow-icon.svg" type="image/svg+xml">
 <script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=matchMedia("(prefers-color-scheme: dark)");var t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
-<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./style.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 </head>
@@ -57,7 +57,7 @@
 
 <section id="app-panel" class="hidden">
   <div class="welcome-row"><div><span class="eyebrow">BUSINESS SNAPSHOT</span><h1>Overview</h1><p class="muted">Live, read-only information from VendorFlow.</p></div><span class="readonly">● READ ONLY</span></div>
-  <nav class="nav-tabs"><button class="nav-tab active" data-page="overview">Overview</button><button class="nav-tab" data-page="ledger">Ledger</button></nav>
+  <nav class="nav-tabs"><button class="nav-tab active" data-page="overview">Overview</button><button class="nav-tab" data-page="ledger">Ledger</button><button id="payroll-tab" class="nav-tab hidden" data-page="payroll">Payroll</button></nav>
 
   <section id="overview-page" class="page">
     <div class="metrics">
@@ -79,9 +79,11 @@
     <div id="ledger-detail" class="panel hidden"></div>
   </section>
 
+  <section id="payroll-page" class="page hidden"><div class="panel"><div class="panel-heading"><div><h2>Payroll summary</h2><p>Approved salary records · Read-only access</p></div><span class="readonly">● READ ONLY</span></div><div id="payroll-summary-list"><p class="muted">Open Payroll to load approved summaries.</p></div></div></section>
+
   <p class="sync-foot"><span id="last-sync">Connecting…</span><span>Read-only access · Changes sync from the main app</span></p>
 </section>
 </main>
 <footer>VendorFlow Viewer · Secure read-only access</footer>
-<script src="./app.js?v=6"></script>
+<script src="./app.js?v=7"></script>
 </body></html>
