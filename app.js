@@ -6,6 +6,7 @@ const supabaseKey=cfg.supabaseKey;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+function invoiceAgeLabel(invoiceDate){const key=String(invoiceDate||'').slice(0,10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(key))return 'Not available';const [y,m,d]=key.split('-').map(Number),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),start=Date.UTC(y,m-1,d),days=Math.round((today-start)/86400000);return days<0?'In '+Math.abs(days)+' '+(Math.abs(days)===1?'day':'days'):days+' '+(days===1?'day':'days');}
 let db, user, page='overview', vendors=[], invoices=[], payments=[], payrollRows=[], staffOverview=null, channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
 
@@ -48,9 +49,13 @@ async function maybeOfferPasskeySetup(offer){
 function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function message(s){$('auth-message').textContent=s||'';}
 function setMode(mode){authMode=mode;const signup=mode==='signup';$('passkey-button').classList.toggle('hidden',signup||!passkeyAvailable());$('passkey-divider').classList.toggle('hidden',signup||!passkeyAvailable());$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
-function switchPage(p){if(p==='payroll'&&user?.app_metadata?.vendorflow_payroll!=='true')return;page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger','payroll'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));if(p==='payroll')loadPayrollSummary();}
+function switchPage(p){if(p==='payroll'&&user?.app_metadata?.vendorflow_payroll!=='true')return;page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','invoices','ledger','payroll'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));if(p==='payroll')loadPayrollSummary();if(p==='invoices')renderInvoices();}
 function balance(v){return Number(v.opening_balance||0)+invoices.filter(i=>i.vendor_id===v.id).reduce((s,i)=>s+Number(i.amount||0),0)-payments.filter(p=>p.vendor_id===v.id).reduce((s,p)=>s+Number(p.amount||0),0);}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderInvoices(){
+ const rows=[...invoices].sort((a,b)=>String(b.invoice_date||'').localeCompare(String(a.invoice_date||'')));
+ $('invoice-list').innerHTML=rows.map(x=>{const vendor=vendors.find(v=>v.id===x.vendor_id);return '<tr><td>'+escapeHtml(x.invoice_no||'Invoice')+'</td><td>'+escapeHtml(vendor?.name||'Vendor')+'</td><td>'+date(x.invoice_date)+'</td><td><span class=\"invoice-age-pill\">'+escapeHtml(invoiceAgeLabel(x.invoice_date))+'</span></td><td>'+date(x.due_date)+'</td><td>'+money(x.amount)+'</td></tr>';}).join('')||'<tr><td colspan=\"6\" class=\"muted\">No invoices recorded.</td></tr>';
+}
 function render(){
  $('metric-vendors').textContent=vendors.length;
  $('metric-invoices').textContent=invoices.length;
@@ -63,6 +68,7 @@ function render(){
  due.sort((a,b)=>String(a.due_date).localeCompare(String(b.due_date)));
  $('reminders').innerHTML=due.slice(0,10).map(i=>{const status=i.due_date<today?'Overdue':i.due_date===today?'Due today':'Upcoming';return '<div class="reminder-row"><div><strong>'+escapeHtml(i.vendor.name)+'</strong><div class="vendor-sub">'+escapeHtml(i.invoice_no||'Invoice')+' · '+date(i.due_date)+'</div></div><span class="status-pill '+(status==='Overdue'?'overdue':status==='Due today'?'due-today':'upcoming')+'">'+status+'</span></div>'}).join('')||'<p class="muted">No upcoming invoices in the next seven days.</p>';
  renderLedgerList($('vendor-search').value||'');
+ renderInvoices();
  renderCharts();
 }
 function renderCharts(){
@@ -84,7 +90,7 @@ function renderLedgerList(filter=''){
 function showLedger(id){
  const v=vendors.find(x=>x.id===id);if(!v)return;
  const rows=[
-  ...invoices.filter(x=>x.vendor_id===id).map(x=>({date:x.invoice_date,sort:0,type:'Invoice',desc:x.invoice_no||'Invoice',amount:Number(x.amount||0),extra:x.due_date?'Due '+date(x.due_date):''})),
+  ...invoices.filter(x=>x.vendor_id===id).map(x=>({date:x.invoice_date,sort:0,type:'Invoice',desc:x.invoice_no||'Invoice',amount:Number(x.amount||0),extra:'Invoice age: '+invoiceAgeLabel(x.invoice_date)+(x.due_date?' · Due '+date(x.due_date):'')})),
   ...payments.filter(x=>x.vendor_id===id).map(x=>({date:x.payment_date,sort:1,type:'Payment',desc:'Payment · '+(x.mode||'')+(x.reference?' · '+x.reference:''),amount:-Number(x.amount||0),extra:x.account_name||''}))
  ].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||a.sort-b.sort);
  let running=Number(v.opening_balance||0);
