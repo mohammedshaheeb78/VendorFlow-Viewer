@@ -66,6 +66,7 @@
       <article class="metric violet"><span>Recorded payments</span><strong id="metric-payments">—</strong><small>All vendors</small></article>
       <article class="metric amber"><span>Total outstanding</span><strong id="metric-outstanding">—</strong><small>Across all vendors</small></article>
     </div>
+    <div class="panel"><div class="panel-heading"><div><h2>Payment reminders</h2><p>Upcoming and overdue invoice due dates</p></div><button class="text-button" data-goto="ledger">View ledger →</button></div><div id="reminders" class="reminders"></div></div>
     <section id="staff-overview-card" class="staff-overview-card hidden" aria-labelledby="staff-overview-title">
       <div class="staff-overview-head">
         <div><span class="staff-eyebrow">YOUR TEAM</span><h2 id="staff-overview-title">Staff overview</h2><p id="staff-overview-date">Today’s team summary</p></div>
@@ -80,7 +81,6 @@
       <div class="staff-overview-footer"><div><span class="staff-pending-dot"></span><span><strong id="staff-pending">—</strong> pending leave approvals</span></div></div>
       <p class="staff-overview-note" id="staff-overview-note">Loading today’s staff summary…</p>
     </section>
-    <div class="panel"><div class="panel-heading"><div><h2>Payment reminders</h2><p>Upcoming and overdue invoice due dates</p></div><button class="text-button" data-goto="ledger">View ledger →</button></div><div id="reminders" class="reminders"></div></div>
     <div class="panel"><div class="panel-heading"><div><h2>Vendor balances</h2><p>Opening balance + invoices − payments</p></div><button class="text-button" data-goto="ledger">Full ledger →</button></div><div id="overview-vendors" class="vendor-list"></div></div>
     <div class="charts-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Monthly activity</h2><p>Invoice and payment totals · last 6 months</p></div></div><div id="activity-chart" class="bar-chart" aria-label="Monthly invoice and payment chart"></div><div class="chart-legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="panel chart-panel"><div class="panel-heading"><div><h2>Top outstanding vendors</h2><p>Largest positive balances</p></div></div><div id="top-vendors" class="top-vendors"></div></article></div>
   </section>
