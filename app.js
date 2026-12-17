@@ -34,9 +34,20 @@ function setupTheme(){
  apply();
 }
 
+function passkeyAvailable(){return !!(window.isSecureContext&&window.PublicKeyCredential&&db?.auth&&typeof db.auth.signInWithPasskey==='function'&&typeof db.auth.registerPasskey==='function');}
+async function maybeOfferPasskeySetup(offer){
+ if(!offer||!passkeyAvailable()||!db.auth.passkey?.list)return;
+ try{
+  const {data,error}=await db.auth.passkey.list();if(error)throw error;
+  if(!data?.length&&window.confirm('Set up passkey sign-in on this device? You can use fingerprint, face unlock, or your Android screen lock. Password sign-in will remain available.')){
+   const {error:registerError}=await db.auth.registerPasskey();if(registerError)throw registerError;
+   window.alert('Passkey saved. You can now use fingerprint, face unlock, or your device screen lock to sign in.');
+  }
+ }catch(error){window.alert('Passkey setup was not completed. You can still sign in with your password.');}
+}
 function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function message(s){$('auth-message').textContent=s||'';}
-function setMode(mode){authMode=mode;const signup=mode==='signup';$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
+function setMode(mode){authMode=mode;const signup=mode==='signup';$('passkey-button').classList.toggle('hidden',signup||!passkeyAvailable());$('passkey-divider').classList.toggle('hidden',signup||!passkeyAvailable());$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
 function switchPage(p){if(p==='payroll'&&user?.app_metadata?.vendorflow_payroll!=='true')return;page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger','payroll'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));if(p==='payroll')loadPayrollSummary();}
 function balance(v){return Number(v.opening_balance||0)+invoices.filter(i=>i.vendor_id===v.id).reduce((s,i)=>s+Number(i.amount||0),0)-payments.filter(p=>p.vendor_id===v.id).reduce((s,p)=>s+Number(p.amount||0),0);}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -127,28 +138,39 @@ async function loadPayrollSummary(){
 }
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
- db=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:'vendorflow-viewer-auth-v1'}});
+ db=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:'vendorflow-viewer-auth-v1',experimental:{passkey:true}}});
  db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){ passwordRecovery=true;show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');message('Choose a new password for your account.');}});
  const {data,error}=await db.auth.getSession();if(error)throw error;
  if(passwordRecovery){show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');return;}
- if(!data.session){show('auth-panel');return;}
+ if(!data.session){show('auth-panel');if(passkeyAvailable()){
+  $('passkey-button').classList.remove('hidden');$('passkey-divider').classList.remove('hidden');
+  $('auth-submit').disabled=true;$('email').disabled=true;$('password').disabled=true;message('Checking for a saved passkey…');
+  try{const {data:passkeyData,error:passkeyError}=await db.auth.signInWithPasskey();if(passkeyError)throw passkeyError;await establish(passkeyData.user,false);return;}
+  catch(e){$('auth-submit').disabled=false;$('email').disabled=false;$('password').disabled=false;message('Ready to sign in. You can use your passkey or password.');}
+ }else message('Sign in with your email and password.');return;}
  await establish(data.session.user);
 }
-async function establish(currentUser){
+async function establish(currentUser,offerPasskeySetup=false){
  user=currentUser;const meta=user.app_metadata||{};
- if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();return;}
+ if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();await maybeOfferPasskeySetup(offerPasskeySetup);return;}
  const {data:profile,error}=await db.from('viewer_profiles').select('status').eq('user_id',user.id).maybeSingle();
  if(error)throw error;
  if(!profile){show('pending-panel');$('signout').classList.remove('hidden');return;}
  if(profile.status==='rejected'){show('rejected-panel');$('signout').classList.remove('hidden');return;}
  if(profile.status!=='approved'||meta.vendorflow_viewer!=='true'||meta.viewer_approved!=='true'){show('pending-panel');$('signout').classList.remove('hidden');return;}
- show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true'){$('payroll-tab').classList.remove('hidden');$('staff-overview-card').classList.remove('hidden');}await loadData();if(meta.vendorflow_payroll==='true'){await loadPayrollSummary();await loadStaffOverview();}subscribe();
+ show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true'){$('payroll-tab').classList.remove('hidden');$('staff-overview-card').classList.remove('hidden');}await loadData();if(meta.vendorflow_payroll==='true'){await loadPayrollSummary();await loadStaffOverview();}subscribe();await maybeOfferPasskeySetup(offerPasskeySetup);
 }
 function subscribe(){
  if(channel)db.removeChannel(channel);
  channel=db.channel('vendorflow-viewer-live').on('postgres_changes',{event:'*',schema:'public'},()=>loadData().then(()=>{if(user?.app_metadata?.vendorflow_payroll==='true')loadStaffOverview();}).catch(e=>{$('connection').textContent='Sync issue';$('last-sync').textContent=e.message;})).subscribe();
 }
 async function signOut(){if(channel)db.removeChannel(channel);await db.auth.signOut();user=null;$('signout').classList.add('hidden');show('auth-panel');setMode('login');}
+$('passkey-button').onclick=async()=>{
+ if(!passkeyAvailable())return;
+ $('passkey-button').disabled=true;$('auth-submit').disabled=true;message('Waiting for your device passkey…');
+ try{const {data,error}=await db.auth.signInWithPasskey();if(error)throw error;await establish(data.user,false);}
+ catch(err){message(err.message||'Passkey sign-in was not completed.');$('passkey-button').disabled=false;$('auth-submit').disabled=false;}
+};
 $('login-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.remove('hidden');setMode('login');};
 $('signup-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.add('hidden');setMode('signup');};
 $('forgot-password').onclick=async e=>{
@@ -182,7 +204,7 @@ $('auth-form').onsubmit=async e=>{
    const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$('full-name').value.trim()},emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;
    if(data.session&&data.user){await establish(data.user);}else message('Registration submitted. Check your email to confirm your address, then sign in. Your access will remain pending until the owner approves it.');
   }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await establish(data.user);
+   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await establish(data.user,true);
   }
  }catch(err){message(err.message||String(err));}finally{$('auth-submit').disabled=false;}
 };
