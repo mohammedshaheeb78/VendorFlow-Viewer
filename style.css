@@ -52,3 +52,12 @@ html[data-theme="dark"] .theme-control select{color:#fff}
 html[data-theme="dark"] footer{color:#8294aa}
 @media(max-width:760px){.charts-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.header-actions{gap:6px}.theme-control{gap:2px;padding:3px 5px}.theme-control select{min-width:58px}.connection{font-size:10px;padding:6px 8px}.charts-grid{gap:12px}}
+
+/* Header logout icon: accessible red action in both themes */
+.logout-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid #efb5b5;border-radius:11px;background:#fff0f0;color:#c83232;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.logout-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logout-icon:hover{background:#ffe1e1;border-color:#dc7777;box-shadow:0 3px 10px #b8323226;transform:translateY(-1px)}
+.logout-icon:focus-visible{outline:3px solid #e35b5b;outline-offset:3px}
+html[data-theme="dark"] .logout-icon{background:#492b34;border-color:#75414a;color:#ff8585}
+html[data-theme="dark"] .logout-icon:hover{background:#60313a;border-color:#b65b63;box-shadow:0 3px 12px #0005}
+@media(max-width:520px){.logout-icon{width:35px;height:35px;border-radius:10px}.logout-icon svg{width:18px;height:18px}}
