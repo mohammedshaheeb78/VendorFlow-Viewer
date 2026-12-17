@@ -6,7 +6,7 @@ const supabaseKey=cfg.supabaseKey;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-let db, user, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
+let db, user, page='overview', vendors=[], invoices=[], payments=[], payrollRows=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
 
 function setupTheme(){
@@ -110,13 +110,13 @@ async function boot(){
 }
 async function establish(currentUser){
  user=currentUser;const meta=user.app_metadata||{};
- if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true')$('payroll-tab').classList.remove('hidden');await loadData();if(meta.vendorflow_payroll==='true')await loadPayrollSummary();subscribe();return;}
+ if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();return;}
  const {data:profile,error}=await db.from('viewer_profiles').select('status').eq('user_id',user.id).maybeSingle();
  if(error)throw error;
  if(!profile){show('pending-panel');$('signout').classList.remove('hidden');return;}
  if(profile.status==='rejected'){show('rejected-panel');$('signout').classList.remove('hidden');return;}
  if(profile.status!=='approved'||meta.vendorflow_viewer!=='true'||meta.viewer_approved!=='true'){show('pending-panel');$('signout').classList.remove('hidden');return;}
- show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();
+ show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true')$('payroll-tab').classList.remove('hidden');await loadData();if(meta.vendorflow_payroll==='true')await loadPayrollSummary();subscribe();
 }
 function subscribe(){
  if(channel)db.removeChannel(channel);
