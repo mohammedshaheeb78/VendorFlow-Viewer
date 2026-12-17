@@ -59,7 +59,7 @@
 
 <section id="app-panel" class="hidden">
   <div class="welcome-row"><div><span class="eyebrow">BUSINESS SNAPSHOT</span><h1>Overview</h1><p class="muted">Live, read-only information from VendorFlow.</p></div><span class="readonly">● READ ONLY</span></div>
-  <nav class="nav-tabs"><button class="nav-tab active" data-page="overview">Overview</button><button class="nav-tab" data-page="ledger">Ledger</button><button id="payroll-tab" class="nav-tab hidden" data-page="payroll">Payroll</button></nav>
+  <nav class="nav-tabs"><button class="nav-tab active" data-page="overview">Overview</button><button class="nav-tab" data-page="invoices">Invoices</button><button class="nav-tab" data-page="ledger">Ledger</button><button id="payroll-tab" class="nav-tab hidden" data-page="payroll">Payroll</button></nav>
 
   <section id="overview-page" class="page">
     <div class="metrics">
@@ -87,7 +87,7 @@
     <div class="charts-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Monthly activity</h2><p>Invoice and payment totals · last 6 months</p></div></div><div id="activity-chart" class="bar-chart" aria-label="Monthly invoice and payment chart"></div><div class="chart-legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="panel chart-panel"><div class="panel-heading"><div><h2>Top outstanding vendors</h2><p>Largest positive balances</p></div></div><div id="top-vendors" class="top-vendors"></div></article></div>
   </section>
 
-  <section id="ledger-page" class="page hidden">
+  <section id="invoices-page" class="page hidden"><div class="panel"><div class="panel-heading"><div><h2>Invoices</h2><p>Invoice age is counted from the invoice date to today.</p></div></div><div class="table-wrap"><table class="ledger-table invoice-table"><thead><tr><th>Invoice</th><th>Vendor</th><th>Invoice date</th><th>Age</th><th>Due date</th><th>Amount</th></tr></thead><tbody id="invoice-list"><tr><td colspan="6" class="muted">Loading invoices…</td></tr></tbody></table></div></div></section>\n\n  <section id="ledger-page" class="page hidden">
     <div class="panel"><div class="panel-heading"><div><h2>Vendor ledger</h2><p>All vendors and their complete transaction history</p></div></div>
       <input id="vendor-search" class="search" type="search" placeholder="Search vendors…" aria-label="Search vendors">
       <div id="ledger-vendors" class="vendor-list"></div>
@@ -101,5 +101,5 @@
 </section>
 </main>
 <footer>VendorFlow Viewer · Secure read-only access</footer>
-<script src="./app.js?v=9"></script>
+<script src="./app.js?v=10"></script>
 </body></html>
