@@ -12,7 +12,7 @@
 <title>VendorFlow Viewer</title>
 <link rel="icon" href="./vendorflow-icon.svg" type="image/svg+xml">
 <script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=matchMedia("(prefers-color-scheme: dark)");var t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
-<link rel="stylesheet" href="./style.css?v=7">
+<link rel="stylesheet" href="./style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 </head>
@@ -66,6 +66,20 @@
       <article class="metric violet"><span>Recorded payments</span><strong id="metric-payments">—</strong><small>All vendors</small></article>
       <article class="metric amber"><span>Total outstanding</span><strong id="metric-outstanding">—</strong><small>Across all vendors</small></article>
     </div>
+    <section id="staff-overview-card" class="staff-overview-card hidden" aria-labelledby="staff-overview-title">
+      <div class="staff-overview-head">
+        <div><span class="staff-eyebrow">YOUR TEAM</span><h2 id="staff-overview-title">Staff overview</h2><p id="staff-overview-date">Today’s team summary</p></div>
+        <span class="readonly">● READ ONLY</span>
+      </div>
+      <div class="staff-overview-grid">
+        <article class="staff-metric staff-metric-blue"><span class="staff-metric-icon" aria-hidden="true">♙</span><span class="staff-metric-label">Active staff</span><strong id="staff-active">—</strong><small>In your directory</small></article>
+        <article class="staff-metric staff-metric-green"><span class="staff-metric-icon" aria-hidden="true">✓</span><span class="staff-metric-label">Present today</span><strong id="staff-present">—</strong><small id="staff-attendance-note">Attendance entries</small></article>
+        <article class="staff-metric staff-metric-coral"><span class="staff-metric-icon" aria-hidden="true">◷</span><span class="staff-metric-label">Absent today</span><strong id="staff-absent">—</strong><small>Recorded as absent</small></article>
+        <article class="staff-metric staff-metric-violet"><span class="staff-metric-icon" aria-hidden="true">▣</span><span class="staff-metric-label">On approved leave</span><strong id="staff-leave">—</strong><small>Today</small></article>
+      </div>
+      <div class="staff-overview-footer"><div><span class="staff-pending-dot"></span><span><strong id="staff-pending">—</strong> pending leave approvals</span></div></div>
+      <p class="staff-overview-note" id="staff-overview-note">Loading today’s staff summary…</p>
+    </section>
     <div class="panel"><div class="panel-heading"><div><h2>Payment reminders</h2><p>Upcoming and overdue invoice due dates</p></div><button class="text-button" data-goto="ledger">View ledger →</button></div><div id="reminders" class="reminders"></div></div>
     <div class="panel"><div class="panel-heading"><div><h2>Vendor balances</h2><p>Opening balance + invoices − payments</p></div><button class="text-button" data-goto="ledger">Full ledger →</button></div><div id="overview-vendors" class="vendor-list"></div></div>
     <div class="charts-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Monthly activity</h2><p>Invoice and payment totals · last 6 months</p></div></div><div id="activity-chart" class="bar-chart" aria-label="Monthly invoice and payment chart"></div><div class="chart-legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="panel chart-panel"><div class="panel-heading"><div><h2>Top outstanding vendors</h2><p>Largest positive balances</p></div></div><div id="top-vendors" class="top-vendors"></div></article></div>
@@ -85,5 +99,5 @@
 </section>
 </main>
 <footer>VendorFlow Viewer · Secure read-only access</footer>
-<script src="./app.js?v=7"></script>
+<script src="./app.js?v=8"></script>
 </body></html>
