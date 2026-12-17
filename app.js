@@ -37,7 +37,7 @@ function setupTheme(){
 function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function message(s){$('auth-message').textContent=s||'';}
 function setMode(mode){authMode=mode;const signup=mode==='signup';$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
-function switchPage(p){page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));}
+function switchPage(p){if(p==='payroll'&&user?.app_metadata?.vendorflow_payroll!=='true')return;page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger','payroll'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));if(p==='payroll')loadPayrollSummary();}
 function balance(v){return Number(v.opening_balance||0)+invoices.filter(i=>i.vendor_id===v.id).reduce((s,i)=>s+Number(i.amount||0),0)-payments.filter(p=>p.vendor_id===v.id).reduce((s,p)=>s+Number(p.amount||0),0);}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
@@ -89,6 +89,16 @@ async function loadData(){
  vendors=v.data||[];invoices=i.data||[];payments=p.data||[];
  render();$('connection').textContent='Live';$('last-sync').textContent='Last synced '+new Date().toLocaleTimeString();
 }
+function renderPayrollSummary(){
+ const host=$('payroll-summary-list');if(!host)return;
+ host.innerHTML=payrollRows.length?payrollRows.map(p=>'<article class="panel payroll-view-card"><div class="panel-heading"><div><h2>'+escapeHtml(p.staff_name)+'</h2><p>'+date(p.period_start)+' – '+date(p.period_end)+' · '+(p.salary_type==='monthly'?'Monthly salary':'Daily wage')+'</p></div><span class="readonly">APPROVED</span></div><div class="metrics payroll-metrics"><article class="metric blue"><span>Salary rate</span><strong>'+money(p.salary_amount)+'</strong></article><article class="metric teal"><span>Gross salary</span><strong>'+money(p.gross_amount)+'</strong></article><article class="metric violet"><span>Installments paid</span><strong>'+money(p.salary_installments)+'</strong></article><article class="metric amber"><span>Cash advances</span><strong>'+money(p.cash_advances_received)+'</strong></article></div><div class="payroll-view-total"><span>Deductions</span><strong>'+money(p.deductions)+'</strong><span>Net pay after deductions</span><strong>'+money(p.net_pay)+'</strong></div></article>').join(''):'<div class="panel"><p class="muted">No approved payroll summaries are available yet.</p></div>';
+}
+async function loadPayrollSummary(){
+ const host=$('payroll-summary-list');if(!host)return;
+ host.innerHTML='<div class="panel"><p class="muted">Loading approved payroll summaries…</p></div>';
+ try{const {data,error}=await db.rpc('vendorflow_viewer_payroll_summary');if(error)throw error;payrollRows=data||[];renderPayrollSummary();}
+ catch(error){host.innerHTML='<div class="panel"><p class="message">Payroll summary unavailable: '+escapeHtml(error.message||String(error))+'</p></div>';}
+}
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
  db=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:'vendorflow-viewer-auth-v1'}});
@@ -100,7 +110,7 @@ async function boot(){
 }
 async function establish(currentUser){
  user=currentUser;const meta=user.app_metadata||{};
- if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();return;}
+ if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');if(meta.vendorflow_payroll==='true')$('payroll-tab').classList.remove('hidden');await loadData();if(meta.vendorflow_payroll==='true')await loadPayrollSummary();subscribe();return;}
  const {data:profile,error}=await db.from('viewer_profiles').select('status').eq('user_id',user.id).maybeSingle();
  if(error)throw error;
  if(!profile){show('pending-panel');$('signout').classList.remove('hidden');return;}
