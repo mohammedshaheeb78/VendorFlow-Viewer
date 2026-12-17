@@ -196,3 +196,12 @@ html[data-theme="dark"] .staff-metric-icon{background:#ffffff24;color:#fff}
 @media(max-width:900px){.staff-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.staff-overview-card{padding:15px}.staff-overview-grid{gap:9px}.staff-metric{min-height:120px;padding:11px}.staff-metric strong{font-size:25px}.staff-overview-head h2{font-size:19px}}
 @media(max-width:360px){.staff-overview-grid{grid-template-columns:1fr}}
+
+
+/* Secure passkey / biometric sign-in */
+.passkey-button{display:block;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid #b8d8d2;border-radius:13px;background:linear-gradient(120deg,#e7f7f3,#eaf1ff);color:#126b60;font-size:15px;font-weight:800;cursor:pointer}
+.passkey-button.hidden,.passkey-divider.hidden{display:none}
+.passkey-divider{display:flex;align-items:center;gap:12px;margin:8px 0 14px;color:#8a98ac;font-size:11px;font-weight:850;letter-spacing:.7px}
+.passkey-divider:before,.passkey-divider:after{content:"";height:1px;flex:1;background:#dce4ef}
+html[data-theme="dark"] .passkey-button{background:linear-gradient(120deg,#164d49,#263c60);border-color:#347e75;color:#e4fff8}
+html[data-theme="dark"] .passkey-divider:before,html[data-theme="dark"] .passkey-divider:after{background:#40516a}
