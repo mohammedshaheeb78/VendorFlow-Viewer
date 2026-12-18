@@ -223,10 +223,9 @@ $('vendor-search').oninput=e=>renderLedgerList(e.target.value);
 $('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)showLedger(b.dataset.vendor);};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});
 setupTheme();setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
-})();
 
 // Global read-only search across vendors, invoices, payments and transaction details.
-(()=>{
+
  const input=$('globalSearch'),results=$('globalSearchResults');if(!input||!results)return;
  const textOf=o=>Object.entries(o||{}).filter(([k,v])=>!['id','vendor_id','created_at','updated_at'].includes(k)&&v!=null&&typeof v!=='object').map(([k,v])=>String(v)).join(' ');
  function search(q){
