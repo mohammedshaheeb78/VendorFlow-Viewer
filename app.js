@@ -224,3 +224,22 @@ $('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)s
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});
 setupTheme();setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
 })();
+
+// Global read-only search across vendors, invoices, payments and transaction details.
+(()=>{
+ const input=$('globalSearch'),results=$('globalSearchResults');if(!input||!results)return;
+ const textOf=o=>Object.entries(o||{}).filter(([k,v])=>!['id','vendor_id','created_at','updated_at'].includes(k)&&v!=null&&typeof v!=='object').map(([k,v])=>String(v)).join(' ');
+ function search(q){
+  const needle=q.trim().toLowerCase();if(needle.length<2){results.hidden=true;results.innerHTML='';return;}
+  const hits=[];
+  vendors.forEach(v=>{if((v.name+' '+(v.code||'')+' '+(v.phone||'')+' '+textOf(v)).toLowerCase().includes(needle))hits.push({kind:'Vendor',vendorId:v.id,title:v.name,detail:[v.code,v.phone].filter(Boolean).join(' · ')||'Vendor account'});});
+  invoices.forEach(x=>{const v=vendors.find(z=>z.id===x.vendor_id),hay=(textOf(x)+' '+(v?.name||'')).toLowerCase();if(hay.includes(needle))hits.push({kind:'Invoice',vendorId:x.vendor_id,title:(x.invoice_no||'Invoice')+' · '+(v?.name||'Vendor'),detail:[x.invoice_date?'Invoice '+x.invoice_date:'',x.due_date?'Due '+x.due_date:'','Amount '+money(x.amount)].filter(Boolean).join(' · ')});});
+  payments.forEach(x=>{const v=vendors.find(z=>z.id===x.vendor_id),hay=(textOf(x)+' '+(v?.name||'')).toLowerCase();if(hay.includes(needle))hits.push({kind:'Payment',vendorId:x.vendor_id,title:'Payment · '+(v?.name||'Vendor'),detail:[x.payment_date,x.mode,x.reference?'Ref '+x.reference:'','Amount '+money(x.amount)].filter(Boolean).join(' · ')});});
+  results.innerHTML=hits.length?hits.slice(0,30).map(x=>'<button type="button" class="global-search-result" data-search-vendor="'+String(x.vendorId||'')+'"><span class="global-search-kind">'+x.kind+'</span><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.detail)+'</small></button>').join(''):'<p class="global-search-empty">No matching vendors, invoices or payments.</p>';
+  results.hidden=false;
+ }
+ input.addEventListener('input',()=>search(input.value));
+ results.addEventListener('click',e=>{const b=e.target.closest('[data-search-vendor]');if(!b)return;const id=b.dataset.searchVendor;if(id){switchPage('ledger');showLedger(id);}results.hidden=true;input.blur();});
+ document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))results.hidden=true;});
+ input.addEventListener('focus',()=>{if(input.value.trim().length>=2)search(input.value);});
+})();
