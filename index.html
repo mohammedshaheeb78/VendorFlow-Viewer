@@ -12,7 +12,7 @@
 <title>VendorFlow Viewer</title>
 <link rel="icon" href="./vendorflow-icon.svg" type="image/svg+xml">
 <script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=matchMedia("(prefers-color-scheme: dark)");var t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
-<link rel="stylesheet" href="./style.css?v=12">
+<link rel="stylesheet" href="./style.css?v=13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 </head>
@@ -61,6 +61,7 @@
   <div class="welcome-row"><div><span class="eyebrow">BUSINESS SNAPSHOT</span><h1>Overview</h1><p class="muted">Live, read-only information from VendorFlow.</p></div><span class="readonly">● READ ONLY</span></div>
   <nav class="nav-tabs"><button class="nav-tab active" data-page="overview">Overview</button><button class="nav-tab" data-page="invoices">Invoices</button><button class="nav-tab" data-page="ledger">Ledger</button><button id="payroll-tab" class="nav-tab hidden" data-page="payroll">Payroll</button></nav>
 
+  <div class="global-search-wrap"><label class="global-search-label" for="globalSearch">Search your workspace</label><input id="globalSearch" class="global-search-input" type="search" placeholder="Search vendors, invoices, payments, references…" autocomplete="off"><div id="globalSearchResults" class="global-search-results" role="region" aria-live="polite" hidden></div></div>
   <section id="overview-page" class="page">
     <div class="metrics">
       <article class="metric blue"><span>Total vendors</span><strong id="metric-vendors">—</strong><small>In your workspace</small></article>
@@ -103,5 +104,5 @@
 </section>
 </main>
 <footer>VendorFlow Viewer · Secure read-only access</footer>
-<script src="./app.js?v=12"></script>
+<script src="./app.js?v=13"></script>
 </body></html>
